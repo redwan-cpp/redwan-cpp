@@ -221,7 +221,7 @@ PROJECTS = [
     ("microvm", "microvm", ["Runs untrusted code in disposable", "microVMs, restored in about 20 ms."], "Go"),
     ("kitty-finder", "kitty-finder", ["Your Google Drive in Finder, without", "filling up your Mac."], "Swift"),
     ("linux-quest", "linux-quest", ["A pixel RPG that teaches the Linux", "command line."], "JavaScript"),
-    ("uthan", "uthan-design-studio", ["A concept website for an", "architecture practice."], "TypeScript"),
+    ("uthan", "uthan-design-studio", ["Production website and CMS for an", "architecture studio."], "TypeScript"),
 ]
 
 
