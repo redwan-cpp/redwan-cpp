@@ -63,10 +63,6 @@ def ptext(text, x, y, s, fill):
     return sprite(rows, {"#": fill}, x, y, s)
 
 
-def pwidth(text, s):
-    return (len(text) * 6 - 1) * s
-
-
 def svg(name, w, h, title, body, css=""):
     css += "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
     (OUT / name).write_text(
@@ -221,79 +217,25 @@ def terminal(data):
         "@keyframes scan{50%{transform:translateY(303px)}}.scan{animation:scan 7s ease-in-out infinite}")
 
 
-def building():
-    """Stacked, offset floors with lit windows."""
-    grid = [["."] * 20 for _ in range(18)]
-    for y0, x0, x1 in [(1, 7, 15), (5, 3, 13), (9, 6, 19), (13, 2, 16)]:
-        for y in range(y0, y0 + 4):
-            for x in range(x0, x1):
-                grid[y][x] = "w" if y in (y0, y0 + 3) else ("y" if (x - x0) % 4 in (1, 2) else "n")
-    grid[17] = ["r"] * 20
-    return ["".join(g) for g in grid]
-
-
-def chip():
-    bolt = ["......yy", ".....yy.", "....yy..", "...yyyyy", ".....yy.", "....yy..", "...yy...", "...y...."]
-    grid = [["."] * 18 for _ in range(18)]
-    for i in range(18):
-        for j in range(18):
-            if 2 <= i < 16 and 2 <= j < 16:
-                grid[i][j] = "w" if i in (2, 15) or j in (2, 15) else "n"
-            elif (i in range(4, 15, 3) and 2 > j or j > 15 and i in range(4, 15, 3)) or j in range(4, 15, 3) and (i < 2 or i > 15):
-                grid[i][j] = "w"
-    for i, bolt_row in enumerate(bolt):
-        for j, ch in enumerate(bolt_row):
-            if ch == "y":
-                grid[i + 5][j + 4] = "y"
-    return ["".join(g) for g in grid]
-
-
-CAT = ["..n..........n....", ".nkn........nkn...", ".nkkn......nkkn...", ".nkkknnnnnnkkkn...", ".nkkkkskkskkkkn...",
-       "nkkkkkskkskkkkkn..", "nkkkkkkkkkkkkkkn..", "nkknnkkkkkknnkkn..", "nkknwkkkkkknwkkn..", "nkkkkkkrrkkkkkkn..",
-       "nnnnnnnnnnnnnnnnnn", "nbbbbbbnnnnnnnnnnn", "nbbbbbbbbbbbbbbbbn", "nbbbbbbbbbbbbbbbbn", "nbbbbbbbbbbbbbbbbn",
-       "nbbbbbbbbbbbbbbbbn", "nnnnnnnnnnnnnnnnnn"]
-PENGUIN = [".....nnnnnn.......", "....nnnnnnnn...w..", "....nwwnnwwn...w..", "....nwnnwnnn...w..", "....nnyyyynn...w..",
-           "....nnnyynnn...w..", "...nnwwwwwwnn..w..", "..nnwwwwwwwwnn.w..", "..nnwwwwwwwwnnrrr.", ".nnnwwwwwwwwnnnr..",
-           ".nnnwwwwwwwwnn.r..", ".n.nwwwwwwwwn.....", "...nnwwwwwwnn.....", "....nnnnnnnn......", "...yyyy..yyyy.....",
-           "..yyyyy..yyyyy...."]
-
-COVERS = [
-    ("microvm", "MICROVM", 5, RED, "#c42a30", chip(), ["Untrusted code?", "Give it its own", "tiny VM."], "20 MS!", "GO / FIRECRACKER"),
-    ("kitty-finder", "KITTY FINDER", 4, AMBER, "#dd8c2b", CAT, ["Your whole Drive", "in Finder, and your", "Mac stays empty."], "FREE!", "SWIFT / MACOS"),
-    ("linux-quest", "LINUX QUEST", 4, BLUE, "#33528f", PENGUIN, ["Learn the shell", "by fighting", "bosses with it."], "7 BOSSES!", "JAVASCRIPT / BROWSER RPG"),
-    ("uthan", "UTHAN STUDIO", 4, "#b9c3dc", "#a3afcd", building(), ["An architecture", "studio site, drawn", "from scratch."], "CONCEPT!", "TYPESCRIPT / WEB DESIGN"),
+PROJECTS = [
+    ("microvm", "microvm", ["Runs untrusted code in disposable", "microVMs, restored in about 20 ms."], "Go"),
+    ("kitty-finder", "kitty-finder", ["Your Google Drive in Finder, without", "filling up your Mac."], "Swift"),
+    ("linux-quest", "linux-quest", ["A pixel RPG that teaches the Linux", "command line."], "JavaScript"),
+    ("uthan", "uthan-design-studio", ["A concept website for an", "architecture practice."], "TypeScript"),
 ]
 
 
-def cover(number, slug, title, size, bg, ray, art, speech, burst, tech):
-    cx, cy = 316, 168
-    rays = "".join(
-        f'<path fill="{ray}" d="M{cx} {cy}L{cx + 500 * math.cos(a):.0f} {cy + 500 * math.sin(a):.0f}L{cx + 500 * math.cos(a + .16):.0f} {cy + 500 * math.sin(a + .16):.0f}z"/>'
-        for a in (i * math.tau / 20 for i in range(20)))
-    dots = "".join(f'<circle cx="{x + (y // 12 % 2) * 6}" cy="{y}" r="{max(.6, (y - 170) / 26):.1f}"/>'
-                   for y in range(188, 270, 12) for x in range(8, 430, 12))
-    b = [rect(0, 0, 430, 300, bg), rays, f'<g fill="{INK}" opacity=".13">{dots}</g>']
-    b += [rect(0, 0, 430, 60, INK), ptext(title, 23, 33 - size * 7 // 2, size, RED if bg != RED else "#7a1c22"), ptext(title, 20, 30 - size * 7 // 2, size, CREAM)]
-    b += [rect(358, 12, 56, 36, AMBER), ptext(f"#{number}", 369, 20, 3, INK)]
-    s = 9
-    w, h = len(art[0]) * s, len(art) * s
-    b.append('<g class="art">' + sprite(art, {"n": INK, "w": CREAM, "y": "#ffd166" if bg == AMBER else AMBER, "k": CREAM, "s": "#d99a5b", "r": RED, "b": BLUE},
-                                        cx - w // 2 + 8, 262 - h, s) + "</g>")
-    b.append(f'<path d="M28 76h172a10 10 0 0 1 10 10v24l22 12-22 6v22a10 10 0 0 1-10 10H28a10 10 0 0 1-10-10V86a10 10 0 0 1 10-10z" fill="#fffaf0" stroke="{INK}" stroke-width="3"/>')
-    b += [f'<text x="114" y="{102 + i * 22}" text-anchor="middle" font-family="\'Trebuchet MS\',\'Segoe UI\',Verdana,sans-serif" font-size="17" font-weight="700" fill="{INK}">{t}</text>'
-          for i, t in enumerate(speech)]
-    bw = pwidth(burst, 3)
-    bx, by, rx = 114, 214, bw / 2 + 30
-    pts = " ".join(f"{bx + (rx if i % 2 else rx * .82) * math.cos(i * math.pi / 14):.0f},{by + (42 if i % 2 else 29) * math.sin(i * math.pi / 14):.0f}" for i in range(28))
-    b.append(f'<g class="burst"><polygon points="{pts}" fill="{"#ffd166" if bg != AMBER else RED}" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>'
-             + ptext(burst, round(bx - bw / 2), by - 10, 3, INK if bg != AMBER else CREAM) + "</g>")
-    b += [rect(0, 268, 430, 32, INK), ptext(tech, 20, 277, 2, CREAM)]
-    frame = f'<rect x="2" y="2" width="426" height="296" rx="10" fill="none" stroke="{INK}" stroke-width="4"/>'
-    svg(f"{slug}.svg", 430, 300, f"{title.title()}, issue {number}: {' '.join(speech)}",
-        f'<clipPath id="c"><rect width="430" height="300" rx="12"/></clipPath><g clip-path="url(#c)">{"".join(b)}</g>{frame}',
-        "@keyframes art{50%{transform:translateY(-5px)}}.art{animation:art 4s ease-in-out infinite}"
-        "@keyframes burst{0%,86%,100%{transform:scale(1)}93%{transform:scale(1.08)}}"
-        f".burst{{transform-origin:{bx}px {by}px;animation:burst 5s ease-in-out {number * .6}s infinite}}")
+def project(slug, name, about, language):
+    def line(x, y, text, fill, weight=400):
+        return (f'<text x="{x}" y="{y}" fill="{fill}" font-weight="{weight}" textLength="{len(text) * 10}" '
+                f'lengthAdjust="spacingAndGlyphs">{escape(text)}</text>')
+
+    b = [rect(.5, .5, 429, 149, INK, 'rx="10" stroke="#2a3559"'),
+         line(24, 38, "~/", MUTED), line(44, 38, name, RED, 600)]
+    b += [line(24, 72 + i * 24, text, CREAM) for i, text in enumerate(about)]
+    b.append(line(24, 130, language, MUTED))
+    svg(f"{slug}.svg", 430, 150, f"{name}: {' '.join(about)} {language}.",
+        f'<g font-family="{MONO}" font-size="17">{"".join(b)}</g>')
 
 
 if __name__ == "__main__":
@@ -301,6 +243,6 @@ if __name__ == "__main__":
     stats = fetch()
     hero(stats)
     terminal(stats)
-    for n, args in enumerate(COVERS, 1):
-        cover(n, *args)
+    for args in PROJECTS:
+        project(*args)
     print({k: v for k, v in stats.items() if k != "weeks"})
