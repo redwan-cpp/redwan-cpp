@@ -127,7 +127,7 @@ def hero(data):
     b += [r(92, 44, 2, 20, "#59698f"), r(88, 42, 10, 6, RED), r(90, 40, 6, 2, RED), r(89, 62, 8, 2, "#59698f")]
     b += [r(82, 64, 96, 3, "#8a5148"), r(82, 67, 96, 1, "#5c343a"), r(86, 68, 3, 14, "#5c343a"), r(171, 68, 3, 14, "#5c343a")]
     b += [r(126, 58, 8, 5, "#39466f"), r(120, 62, 20, 2, "#4c5b8a"), r(100, 26, 60, 33, "#4c5b8a"), r(102, 28, 56, 29, "#070b18")]
-    lines = [("> whoami", CREAM), ("  redwan", AMBER), ("> ship --all", CREAM), ("  3 projects up", RED)]
+    lines = [("> whoami", CREAM), ("  redwan", AMBER), ("> ship --all", CREAM), ("  4 projects up", RED)]
     screen, keys = [], []
     for i, (text, color) in enumerate(lines):
         y, start = 9 + i * 26, 4 + i * 16
@@ -221,6 +221,7 @@ PROJECTS = [
     ("microvm", "microvm", ["Runs untrusted code in disposable", "microVMs, restored in about 20 ms."], "Go"),
     ("kitty-finder", "kitty-finder", ["Your Google Drive in Finder, without", "filling up your Mac."], "Swift"),
     ("linux-quest", "linux-quest", ["A pixel RPG that teaches the Linux", "command line."], "JavaScript"),
+    ("closetmate", "closetmate", ["Outfits from your own clothes, for", "the weather and the occasion."], "TypeScript, Python"),
 ]
 
 
