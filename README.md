@@ -11,6 +11,6 @@
   <a href="https://github.com/redwan-cpp/UDS"><img src="assets/uthan.svg" width="49%" alt="Uthan Design Studio: a concept website for an architecture practice"></a>
 </p>
 
-**Try it:** [Kitty Finder for macOS](https://kittydock.vercel.app)
+**See them live:** [Kitty Finder for macOS](https://kittydock.vercel.app) · [Uthan Design Studio](https://uthandesignstudio.com)
 
 <sub>The skyline in the window is my last 28 weeks of contributions, one building per week. It redraws itself daily.</sub>
